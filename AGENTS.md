@@ -131,6 +131,17 @@ Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run
 
 <!-- BEGIN:nextjs-agent-rules -->
 
+## Lint rules agents trip on here
+
+Run `pnpm fix` once after your edits, before you report or commit. It formats, autofixes, and prints what it could not fix. In past agent sessions the same few rules failed, none of them autofixable, and each one cost an extra edit-and-rerun round:
+
+- `typescript(strict-boolean-expressions)`: don't use a nullable string as a condition. Compare explicitly, as in `error !== undefined` or `value !== undefined && value !== ""`.
+- `typescript(no-unsafe-type-assertion)`: don't cast `JSON.parse(...)` or any other `any` with `as`. Assign it to `unknown` and narrow it with a type guard, like `isSessionPayload` in `lib/passphrase-auth.ts`.
+- `typescript(no-unnecessary-type-conversion)`: don't wrap a value in `String()`, `Boolean()` or `!!` when it already has that type.
+- `typescript(return-await)`: inside an `async` function, write `return await promise`, not `return promise`.
+- `typescript(no-deprecated)`: React's `FormEvent` type is deprecated. Prefer a `<form action={serverAction}>` over an `onSubmit` handler, as `components/sign-in-form.tsx` does.
+- `no-negated-condition`: when an `if` has an `else`, or in a ternary, put the positive case first.
+
 ## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
