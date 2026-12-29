@@ -57,6 +57,7 @@ export const PackingList = ({ trip, items }: PackingListProps) => {
   const [optimisticItems, apply] = useOptimistic(items, reducer);
   const [, startTransition] = useTransition();
   const [newName, setNewName] = useState("");
+  const [addError, setAddError] = useState<string>();
   const [newCategory, setNewCategory] = useState<string>("Extras");
 
   const run = (action: Action, server: () => Promise<void>) => {
@@ -85,6 +86,7 @@ export const PackingList = ({ trip, items }: PackingListProps) => {
       return;
     }
     setNewName("");
+    setAddError(undefined);
     run(
       {
         type: "add",
@@ -97,7 +99,8 @@ export const PackingList = ({ trip, items }: PackingListProps) => {
         },
       },
       async () => {
-        await addItem(trip.id, name, newCategory);
+        const { error } = await addItem(trip.id, name, newCategory);
+        setAddError(error);
       }
     );
   };
@@ -150,6 +153,12 @@ export const PackingList = ({ trip, items }: PackingListProps) => {
           Add
         </Button>
       </form>
+
+      {addError !== undefined && (
+        <p role="alert" className="text-destructive text-sm">
+          {addError}
+        </p>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         {groups.map((group) => {

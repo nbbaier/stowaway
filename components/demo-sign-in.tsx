@@ -18,7 +18,7 @@ export const DemoSignIn = () => (
           {DEMO_PASSPHRASE}
         </code>
         . Everyone shares the demo, so anyone can see, change or delete the
-        trips you add.
+        trips you add. It&apos;s cleared every night.
       </p>
     </div>
     <input type="hidden" name="passphrase" value={DEMO_PASSPHRASE} />

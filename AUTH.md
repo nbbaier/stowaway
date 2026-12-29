@@ -6,7 +6,11 @@ After changing the environment variables, restart or redeploy the app. Sign-in c
 
 ## Demo mode
 
-When `STOWAWAY_PASSPHRASE` is the public demo passphrase in `lib/demo.ts`, the sign-in page shows it with a one-click "Try the demo" button. Everyone who signs in shares the same trips, so don't keep real data there. To make a deployment private, set a different passphrase and change `STOWAWAY_SESSION_SECRET` to end existing demo sessions. The demo's trips stay in the database, so use a new one for a clean start. The demo prompt disappears on its own.
+When `STOWAWAY_PASSPHRASE` is the public demo passphrase in `lib/demo.ts`, the sign-in page shows it with a one-click "Try the demo" button. Everyone who signs in shares the same trips, so don't keep real data there.
+
+The demo holds up to 50 trips and 75 items per trip (`lib/demo.ts`). A Vercel cron job (`vercel.json`) calls `/api/cron/reset-demo` daily around 09:00 UTC and deletes every trip. It needs `CRON_SECRET` set in the production environment; without it the reset is refused. The limits and the reset only apply in demo mode.
+
+To make a deployment private, set a different passphrase and change `STOWAWAY_SESSION_SECRET` to end existing demo sessions. The demo's trips stay in the database, so use a new one for a clean start. The demo prompt disappears on its own.
 
 ## Namespace expansion
 
