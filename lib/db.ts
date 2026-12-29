@@ -137,6 +137,21 @@ export const listTrips = async (userId: string): Promise<Trip[]> => {
   }));
 };
 
+export const deleteAllTrips = async (userId: string): Promise<number> => {
+  const db = await getDb();
+  const [, tripsResult] = await db.batch(
+    [
+      {
+        sql: "DELETE FROM items WHERE trip_id IN (SELECT id FROM trips WHERE user_id = ?)",
+        args: [userId],
+      },
+      { sql: "DELETE FROM trips WHERE user_id = ?", args: [userId] },
+    ],
+    "write"
+  );
+  return tripsResult.rowsAffected;
+};
+
 export const getTripWithItems = async (id: number, userId: string) => {
   const db = await getDb();
   const [tripResult, itemsResult] = await db.batch(

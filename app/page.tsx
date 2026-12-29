@@ -5,6 +5,7 @@ import { NewTripForm } from "@/components/new-trip-form";
 import { SetupNotice } from "@/components/setup-notice";
 import { SignOutButton } from "@/components/sign-out-button";
 import { isDbConfigured, listTrips } from "@/lib/db";
+import { isDemoMode } from "@/lib/demo";
 import { isPassphraseAuthConfigured } from "@/lib/passphrase-auth";
 import { requireSession } from "@/lib/session";
 
@@ -25,7 +26,7 @@ export default async function HomePage() {
           {session && (
             <div className="flex items-center gap-3">
               <span className="text-muted-foreground text-sm">
-                Private space
+                {isDemoMode() ? "Shared demo" : "Private space"}
               </span>
               <SignOutButton />
             </div>

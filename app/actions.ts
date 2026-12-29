@@ -7,6 +7,11 @@ import { getDb } from "@/lib/db";
 import { buildDefaultList, CATEGORIES, MAX_DAYS } from "@/lib/defaults";
 import type { Category } from "@/lib/defaults";
 import {
+  DEMO_MAX_ITEMS_PER_TRIP,
+  DEMO_MAX_TRIPS,
+  isDemoMode,
+} from "@/lib/demo";
+import {
   clearPassphraseSession,
   createPassphraseSession,
 } from "@/lib/passphrase-auth";
@@ -71,6 +76,18 @@ export const createTrip = async (
   const tx = await db.transaction("write");
   let tripId: number;
   try {
+    if (isDemoMode()) {
+      const existing = await tx.execute({
+        sql: "SELECT COUNT(*) AS trip_count FROM trips WHERE user_id = ?",
+        args: [session.user.id],
+      });
+      if (Number(existing.rows[0].trip_count) >= DEMO_MAX_TRIPS) {
+        await tx.rollback();
+        return {
+          error: `The demo is full (${DEMO_MAX_TRIPS} trips). Delete one to add yours.`,
+        };
+      }
+    }
     const result = await tx.execute({
       sql: "INSERT INTO trips (user_id, name, days) VALUES (?, ?, ?)",
       args: [session.user.id, name, days],
@@ -141,11 +158,15 @@ export const setItemQuantity = async (
   revalidatePath(`/trips/${validTripId}`);
 };
 
+export interface AddItemResult {
+  error?: string;
+}
+
 export const addItem = async (
   tripId: number,
   rawName: string,
   rawCategory: string
-) => {
+): Promise<AddItemResult> => {
   const session = await requireSession();
   const name = cleanName(rawName);
   if (name === null) {
@@ -155,11 +176,29 @@ export const addItem = async (
     CATEGORIES.find((c) => c === rawCategory) ?? "Extras";
   const validTripId = toId(tripId);
   const db = await getDb();
-  await db.execute({
-    sql: "INSERT INTO items (trip_id, name, category, quantity) SELECT id, ?, ?, 1 FROM trips WHERE id = ? AND user_id = ?",
-    args: [name, category, validTripId, session.user.id],
+  const isDemo = isDemoMode();
+  const result = await db.execute({
+    sql: `INSERT INTO items (trip_id, name, category, quantity)
+      SELECT id, ?, ?, 1 FROM trips
+      WHERE id = ?
+        AND user_id = ?
+        AND (? = 0 OR (SELECT COUNT(*) FROM items WHERE trip_id = trips.id) < ?)`,
+    args: [
+      name,
+      category,
+      validTripId,
+      session.user.id,
+      isDemo ? 1 : 0,
+      DEMO_MAX_ITEMS_PER_TRIP,
+    ],
   });
   revalidatePath(`/trips/${validTripId}`);
+  if (isDemo && result.rowsAffected === 0) {
+    return {
+      error: `Demo lists hold up to ${DEMO_MAX_ITEMS_PER_TRIP} items. Remove one to add another.`,
+    };
+  }
+  return {};
 };
 
 export const deleteItem = async (tripId: number, itemId: number) => {

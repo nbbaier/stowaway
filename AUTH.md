@@ -4,6 +4,14 @@ Stowaway currently uses one private namespace with a shared passphrase. Set `STO
 
 After changing the environment variables, restart or redeploy the app. Sign-in creates a signed, HTTP-only cookie that expires after 30 days. Changing the session secret invalidates existing sessions. No email provider is needed.
 
+## Demo mode
+
+When `STOWAWAY_PASSPHRASE` is the public demo passphrase in `lib/demo.ts`, the sign-in page shows it with a one-click "Try the demo" button. Everyone who signs in shares the same trips, so don't keep real data there.
+
+The demo holds up to 50 trips and 75 items per trip (`lib/demo.ts`). A Vercel cron job (`vercel.json`) calls `/api/cron/reset-demo` daily around 09:00 UTC and deletes every trip. It needs `CRON_SECRET` set in the production environment; without it the reset is refused. The limits and the reset only apply in demo mode.
+
+To make a deployment private, set a different passphrase and change `STOWAWAY_SESSION_SECRET` to end existing demo sessions. The demo's trips stay in the database, so use a new one for a clean start. The demo prompt disappears on its own.
+
 ## Namespace expansion
 
 The session already carries a `namespaceId`; it is currently the fixed value `private`. Trip records are filtered by their owner ID (`user_id`) everywhere they are read or changed. A one-time database migration moves existing trips to the private namespace. To support multiple passphrase namespaces later:
