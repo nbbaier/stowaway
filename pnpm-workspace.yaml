@@ -3,4 +3,3 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - "@next/*"
   - next
-  - js-base
