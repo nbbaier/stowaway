@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 
+import { DemoSignIn } from "@/components/demo-sign-in";
 import { SetupNotice } from "@/components/setup-notice";
 import { SignInForm } from "@/components/sign-in-form";
 import { isDbConfigured } from "@/lib/db";
+import { isDemoMode } from "@/lib/demo";
 import { isPassphraseAuthConfigured } from "@/lib/passphrase-auth";
 import { getSession } from "@/lib/session";
 
@@ -29,7 +31,7 @@ export default async function SignInPage({
           Unlock your lists.
         </h1>
         <p className="text-muted-foreground leading-relaxed text-pretty">
-          Enter your private passphrase to open your packing lists.
+          Enter your passphrase to open your packing lists.
         </p>
       </header>
 
@@ -42,6 +44,8 @@ export default async function SignInPage({
       ) : (
         <SetupNotice />
       )}
+
+      {isConfigured && isDemoMode() && <DemoSignIn />}
     </main>
   );
 }
